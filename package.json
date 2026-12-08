@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "build": "node scripts/flatten-apps-script.js",
+    "test": "node scripts/tests/pure_helpers.test.js",
+    "validate:skill-schema": "node packages/skill-schema/scripts/validate-schema-package.js"
+  },
+  "devDependencies": {}
+}

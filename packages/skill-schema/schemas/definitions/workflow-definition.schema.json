@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/workflow-definition.schema.json",
+  "title": "WorkflowDefinition",
+  "type": "object",
+  "required": ["schemaVersion", "id", "version", "status", "displayName", "description", "nodes", "edges"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Version of the Chief of Staff workflow definition schema." },
+    "id": { "type": "string", "description": "Stable workflow definition ID." },
+    "version": { "type": "string", "description": "Immutable SemVer workflow version." },
+    "status": { "type": "string", "enum": ["draft", "published", "deprecated"], "description": "Publication lifecycle state." },
+    "displayName": { "type": "string", "description": "Human-readable workflow name." },
+    "description": { "type": "string", "description": "Plain-English summary of what the workflow does." },
+    "nodes": {
+      "type": "array",
+      "description": "Explicit graph nodes.",
+      "items": { "$ref": "#/$defs/node" },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "description": "Explicit graph edges, including branch and error edges.",
+      "items": { "$ref": "#/$defs/edge" }
+    },
+    "configurationContract": { "type": "object", "description": "Workflow-level natural-language configuration contract.", "additionalProperties": true },
+    "approvalPolicy": { "type": "object", "description": "Workflow-level approval policy.", "additionalProperties": true }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "description"],
+      "properties": {
+        "id": { "type": "string", "description": "Stable node ID unique within the workflow." },
+        "type": { "type": "string", "enum": ["trigger", "skill", "aiTask", "condition", "transform", "parallel", "join", "end"], "description": "Workflow node type." },
+        "description": { "type": "string", "description": "Plain-English node purpose." },
+        "skillRef": {
+          "type": "object",
+          "description": "Referenced skill for skill nodes.",
+          "properties": {
+            "skillId": { "type": "string", "description": "SkillDefinition ID." },
+            "version": { "type": "string", "description": "SkillDefinition version." }
+          },
+          "additionalProperties": false
+        },
+        "aiTask": { "type": "object", "description": "Explicit AI task with declared schemas and AI requirements.", "additionalProperties": true },
+        "condition": { "type": "object", "description": "Deterministic condition evaluated against structured data.", "additionalProperties": true },
+        "transform": { "type": "object", "description": "Deterministic mapping/template transform.", "additionalProperties": true },
+        "trigger": { "type": "object", "description": "Trigger declaration.", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "description": "Source node ID." },
+        "to": { "type": "string", "description": "Target node ID." },
+        "when": { "type": "string", "description": "Named branch outcome, such as true, false, success, or complete." },
+        "onError": { "type": "object", "description": "Optional typed error match for custom error branches.", "additionalProperties": true }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/skill-instance.schema.json",
+  "title": "SkillInstance",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "owner",
+    "skillId",
+    "skillVersion",
+    "definitionHash",
+    "status",
+    "config",
+    "executionMode",
+    "dataBoundary",
+    "capabilityBindings",
+    "runtimeBinding",
+    "effectiveEffects",
+    "approval"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Version of the Chief of Staff skill instance schema." },
+    "id": { "type": "string", "description": "Stable skill instance identifier." },
+    "owner": {
+      "type": "object",
+      "required": ["scope", "id"],
+      "description": "User or organization that owns this configured skill activation.",
+      "properties": {
+        "scope": { "type": "string", "enum": ["user", "org"], "description": "Ownership scope for this instance." },
+        "id": { "type": "string", "description": "Stable user or organization identifier." }
+      },
+      "additionalProperties": false
+    },
+    "skillId": { "type": "string", "description": "Referenced immutable SkillDefinition ID." },
+    "skillVersion": { "type": "string", "description": "Referenced immutable SkillDefinition version." },
+    "definitionHash": { "type": "string", "description": "Hash of the approved skill definition." },
+    "status": { "type": "string", "enum": ["draft", "pending_approval", "active", "paused", "archived"], "description": "Lifecycle state." },
+    "config": { "type": "object", "description": "Hydrated config validated against SkillDefinition.configSchema." },
+    "executionMode": { "type": "string", "enum": ["dry_run", "live"], "description": "Selected execution mode." },
+    "dataBoundary": { "type": "string", "description": "Selected data boundary after policy validation." },
+    "capabilityBindings": {
+      "type": "array",
+      "description": "Concrete provider/account bindings for capability requirements.",
+      "items": {
+        "type": "object",
+        "required": ["requirementId", "provider", "connectionId"],
+        "properties": {
+          "requirementId": { "type": "string", "description": "Capability requirement ID from SkillDefinition." },
+          "provider": { "type": "string", "description": "Provider ID selected from the capability registry." },
+          "connectionId": { "type": "string", "description": "Connected account or provider connection reference." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "aiBindings": {
+      "type": "array",
+      "description": "Concrete AI processor/model bindings.",
+      "items": {
+        "type": "object",
+        "required": ["requirementId", "selectionMode", "processor", "credentialMode"],
+        "properties": {
+          "requirementId": { "type": "string", "description": "AI requirement ID from SkillDefinition." },
+          "selectionMode": { "type": "string", "enum": ["platform_selected", "user_selected", "org_selected"], "description": "How processor/model was selected." },
+          "processor": { "type": "string", "description": "AI processor ID." },
+          "model": { "type": "string", "description": "Concrete model or platform model alias." },
+          "credentialMode": { "type": "string", "enum": ["platform_managed", "user_provided_secret", "org_provided_secret", "runtime_native"], "description": "Credential mode." },
+          "secretRef": { "type": "string", "description": "Secret reference for BYO credentials." }
+        },
+        "additionalProperties": false
+      },
+      "default": []
+    },
+    "runtimeBinding": {
+      "type": "object",
+      "required": ["runtime", "runtimeId"],
+      "description": "Runtime selected for this standalone skill instance.",
+      "properties": {
+        "runtime": { "type": "string", "description": "Runtime kind or registry ID." },
+        "runtimeId": { "type": "string", "description": "Concrete runtime environment ID." }
+      },
+      "additionalProperties": false
+    },
+    "trigger": { "type": ["object", "null"], "description": "Optional trigger config for standalone activation." },
+    "guardrails": { "type": "object", "description": "Local guardrails stricter than inherited policy.", "additionalProperties": true },
+    "effectiveEffects": { "type": "object", "description": "Platform-computed effective effects for this hydrated config.", "additionalProperties": true },
+    "approval": {
+      "type": "object",
+      "required": ["approvalSnapshotId", "approvedConfigHash", "approvedAt", "approvedBy"],
+      "description": "Approval snapshot for auditability.",
+      "properties": {
+        "approvalSnapshotId": { "type": "string", "description": "Immutable approval record reference." },
+        "approvedConfigHash": { "type": "string", "description": "Hash of approved hydrated config." },
+        "approvedAt": { "type": "string", "format": "date-time", "description": "Approval timestamp." },
+        "approvedBy": { "type": "string", "description": "Approving principal." }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

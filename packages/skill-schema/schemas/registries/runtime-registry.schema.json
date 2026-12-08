@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/runtime-registry.schema.json",
+  "title": "RuntimeRegistry",
+  "type": "object",
+  "required": ["schemaVersion", "runtimes"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Version of the runtime registry schema." },
+    "runtimes": {
+      "type": "array",
+      "description": "Verified execution runtime manifests.",
+      "items": {
+        "type": "object",
+        "required": ["id", "displayName", "supports"],
+        "properties": {
+          "id": { "type": "string", "description": "Runtime ID, such as google.apps_script." },
+          "displayName": { "type": "string", "description": "Runtime display name." },
+          "supports": {
+            "type": "object",
+            "required": ["providerBindings", "dataBoundaries", "triggerTypes", "authModes", "dryRunEnforcement", "observability"],
+            "description": "Runtime compatibility declaration.",
+            "properties": {
+              "providerBindings": { "type": "array", "description": "Provider IDs this runtime can execute against.", "items": { "type": "string" }, "uniqueItems": true },
+              "dataBoundaries": { "type": "array", "description": "Data boundary modes supported.", "items": { "type": "string" }, "uniqueItems": true },
+              "triggerTypes": { "type": "array", "description": "Trigger types supported.", "items": { "type": "string" }, "uniqueItems": true },
+              "authModes": { "type": "array", "description": "Auth modes supported.", "items": { "type": "string" }, "uniqueItems": true },
+              "dryRunEnforcement": { "type": "string", "enum": ["adapter_enforced", "platform_enforced", "not_supported"], "description": "How dry-run is enforced." },
+              "observability": { "type": "array", "description": "Observability features supported.", "items": { "type": "string" }, "uniqueItems": true },
+              "resourceLimits": { "type": "object", "description": "Runtime-specific limits.", "additionalProperties": true }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
+

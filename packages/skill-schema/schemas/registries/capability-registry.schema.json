@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/capability-registry.schema.json",
+  "title": "CapabilityRegistry",
+  "type": "object",
+  "required": ["schemaVersion", "capabilities", "providers"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Version of the capability registry schema." },
+    "capabilities": {
+      "type": "array",
+      "description": "Abstract capabilities known to the platform.",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "features", "semanticVocabulary"],
+        "properties": {
+          "id": { "type": "string", "description": "Capability ID, such as email.mailbox." },
+          "description": { "type": "string", "description": "Capability purpose." },
+          "features": { "type": "array", "description": "Valid feature IDs.", "items": { "type": "string" }, "uniqueItems": true },
+          "semanticVocabulary": { "type": "object", "description": "Allowed semantic keys and values for this capability.", "additionalProperties": true }
+        },
+        "additionalProperties": false
+      }
+    },
+    "providers": {
+      "type": "array",
+      "description": "Verified provider implementations of capabilities.",
+      "items": {
+        "type": "object",
+        "required": ["id", "displayName", "capabilities"],
+        "properties": {
+          "id": { "type": "string", "description": "Provider ID, such as google.gmail." },
+          "displayName": { "type": "string", "description": "Provider display name." },
+          "capabilities": {
+            "type": "array",
+            "description": "Verified capabilities implemented by this provider.",
+            "items": {
+              "type": "object",
+              "required": ["capability", "features", "semantics", "supportStatus", "verifiedAt", "adapterVersion"],
+              "properties": {
+                "capability": { "type": "string", "description": "Capability ID." },
+                "features": { "type": "array", "description": "Supported feature IDs.", "items": { "type": "string" }, "uniqueItems": true },
+                "semantics": { "type": "object", "description": "Observed provider semantics.", "additionalProperties": true },
+                "supportStatus": { "type": "string", "enum": ["verified", "experimental", "deprecated"], "description": "Support status." },
+                "verifiedAt": { "type": "string", "format": "date", "description": "Date this provider capability was verified." },
+                "adapterVersion": { "type": "string", "description": "Adapter version that verified this capability." }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
+

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/skill-definition.schema.json",
+  "title": "SkillDefinition",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "displayName",
+    "description",
+    "configSchema",
+    "inputSchema",
+    "outputSchema",
+    "requirements"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$",
+      "description": "Stable globally unique skill identifier, such as email.triage."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Immutable SemVer skill version."
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Human-readable skill name."
+    },
+    "description": {
+      "type": "string",
+      "description": "Plain-English summary of what the skill does."
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata",
+      "description": "Optional catalog metadata used for discovery, grouping, and future contract references."
+    },
+    "configSchema": {
+      "$ref": "#/$defs/jsonSchema",
+      "description": "JSON Schema for install-time skill configuration."
+    },
+    "inputSchema": {
+      "$ref": "#/$defs/jsonSchema",
+      "description": "JSON Schema for runtime input accepted by this skill."
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/jsonSchema",
+      "description": "JSON Schema for strict public runtime output emitted by this skill."
+    },
+    "requirements": {
+      "$ref": "#/$defs/requirements",
+      "description": "Compact capability and AI requirements needed to execute this skill."
+    },
+    "configurationContract": {
+      "$ref": "#/$defs/configurationContract",
+      "description": "Optional AI-legible contract for natural-language to config."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "jsonSchema": {
+      "type": "object",
+      "description": "Embedded JSON Schema 2020-12 object. Every public property should include a description.",
+      "additionalProperties": true
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "resourceDomain": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$",
+          "description": "Provisional domain hint the skill is bound to, such as email, support.ticket, or crm.lead."
+        },
+        "behaviorPattern": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$",
+          "description": "Provisional reusable behavior hint this skill follows, such as triage, categorize, digest, route, or prepare."
+        }
+      },
+      "additionalProperties": true
+    },
+    "requirements": {
+      "type": "object",
+      "required": ["capabilities"],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "description": "Abstract integration capabilities required or optionally used by this skill.",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/capabilityRequirement" }
+        },
+        "ai": {
+          "$ref": "#/$defs/aiRequirement",
+          "description": "AI processor requirements used by this skill."
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilityRequirement": {
+      "type": "object",
+      "required": ["id", "capability", "required", "features"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Local requirement identifier used by bindings."
+        },
+        "capability": {
+          "type": "string",
+          "description": "Abstract capability ID, such as email.mailbox."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Whether activation requires this capability."
+        },
+        "features": {
+          "type": "array",
+          "description": "Feature IDs required or optionally used for this capability.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "semantics": {
+          "type": "object",
+          "description": "Structured behavior requirements using controlled vocabulary keys.",
+          "additionalProperties": { "type": ["string", "boolean", "number"] }
+        },
+        "allowedProviders": {
+          "type": "array",
+          "description": "Optional provider allow-list for genuinely provider-specific skills.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "excludedProviders": {
+          "type": "array",
+          "description": "Optional provider deny-list.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "aiRequirement": {
+      "type": "object",
+      "required": ["required", "capabilities", "inputDataClasses"],
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether AI processing is required for this skill."
+        },
+        "capabilities": {
+          "type": "array",
+          "description": "AI capabilities required, such as structured_output or json_schema.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "inputDataClasses": {
+          "type": "array",
+          "description": "Global data classes sent to the AI processor.",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "outputSchemaRef": {
+          "type": "string",
+          "description": "JSON Pointer to the public output schema produced by the AI step."
+        }
+      },
+      "additionalProperties": false
+    },
+    "configurationContract": {
+      "type": "object",
+      "required": ["intentExamples", "mustAsk", "mustConfirm", "neverInfer"],
+      "properties": {
+        "intentExamples": {
+          "type": "array",
+          "description": "Natural-language intents this skill can satisfy.",
+          "items": { "type": "string" }
+        },
+        "fieldGuidance": {
+          "type": "object",
+          "description": "Optional AI guidance keyed by config field.",
+          "additionalProperties": true
+        },
+        "mustAsk": {
+          "type": "array",
+          "description": "Config fields the translator should ask for when missing.",
+          "items": { "type": "string" }
+        },
+        "mustConfirm": {
+          "type": "array",
+          "description": "Fields that need visible confirmation when inferred or generated.",
+          "items": { "type": "string" }
+        },
+        "neverInfer": {
+          "type": "array",
+          "description": "Fields the translator must not silently infer.",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

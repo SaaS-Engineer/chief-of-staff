@@ -1,0 +1,5 @@
+.junie/
+.idea/
+*.clasp.json
+node_modules/
+dist/

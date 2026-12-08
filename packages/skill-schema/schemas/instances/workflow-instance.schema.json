@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chiefofstaff.local/schemas/workflow-instance.schema.json",
+  "title": "WorkflowInstance",
+  "type": "object",
+  "required": ["schemaVersion", "id", "owner", "workflowId", "workflowVersion", "status", "defaultRuntime", "nodes", "approval"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "Version of the Chief of Staff workflow instance schema." },
+    "id": { "type": "string", "description": "Stable workflow instance identifier." },
+    "owner": {
+      "type": "object",
+      "required": ["scope", "id"],
+      "description": "User or organization that owns this configured workflow activation.",
+      "properties": {
+        "scope": { "type": "string", "enum": ["user", "org"], "description": "Ownership scope for this instance." },
+        "id": { "type": "string", "description": "Stable user or organization identifier." }
+      },
+      "additionalProperties": false
+    },
+    "workflowId": { "type": "string", "description": "Referenced immutable WorkflowDefinition ID." },
+    "workflowVersion": { "type": "string", "description": "Referenced immutable WorkflowDefinition version." },
+    "definitionHash": { "type": "string", "description": "Hash of approved workflow definition." },
+    "status": { "type": "string", "enum": ["draft", "pending_approval", "active", "paused", "archived"], "description": "Lifecycle state." },
+    "executionMode": { "type": "string", "enum": ["dry_run", "live"], "description": "Default execution mode for workflow nodes." },
+    "dataBoundary": { "type": "string", "description": "Default data boundary after policy validation." },
+    "defaultRuntime": {
+      "type": "object",
+      "required": ["runtime", "runtimeId"],
+      "description": "Default runtime inherited by nodes unless overridden.",
+      "properties": {
+        "runtime": { "type": "string", "description": "Runtime kind or registry ID." },
+        "runtimeId": { "type": "string", "description": "Concrete runtime environment ID." }
+      },
+      "additionalProperties": false
+    },
+    "nodes": {
+      "type": "array",
+      "description": "Concrete node instance config and overrides.",
+      "items": {
+        "type": "object",
+        "required": ["nodeId"],
+        "properties": {
+          "nodeId": { "type": "string", "description": "WorkflowDefinition node ID." },
+          "config": { "type": "object", "description": "Hydrated node config." },
+          "runtime": { "type": ["object", "null"], "description": "Optional per-node runtime override." },
+          "capabilityBindings": { "type": "array", "description": "Provider/account bindings for this node.", "items": { "type": "object" } },
+          "aiBindings": { "type": "array", "description": "AI bindings for this node.", "items": { "type": "object" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "guardrails": { "type": "object", "description": "Local workflow guardrails stricter than inherited policy.", "additionalProperties": true },
+    "approval": {
+      "type": "object",
+      "required": ["approvalSnapshotId", "approvedConfigHash", "approvedAt", "approvedBy"],
+      "description": "Approval snapshot for auditability.",
+      "properties": {
+        "approvalSnapshotId": { "type": "string", "description": "Immutable approval record reference." },
+        "approvedConfigHash": { "type": "string", "description": "Hash of approved workflow config." },
+        "approvedAt": { "type": "string", "format": "date-time", "description": "Approval timestamp." },
+        "approvedBy": { "type": "string", "description": "Approving principal." }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

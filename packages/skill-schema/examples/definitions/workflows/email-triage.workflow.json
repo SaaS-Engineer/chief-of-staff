@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "workflow.email_triage_basic",
+  "version": "0.1.0",
+  "status": "draft",
+  "displayName": "Basic Email Triage",
+  "description": "Runs email triage on a schedule and ends with a strict output suitable for audit and future branching.",
+  "nodes": [
+    {
+      "id": "scheduled_run",
+      "type": "trigger",
+      "description": "Starts the workflow on a configured schedule.",
+      "trigger": {
+        "type": "schedule",
+        "schedule": {
+          "kind": "minutes",
+          "every": 15,
+          "timezone": "America/Chicago"
+        }
+      }
+    },
+    {
+      "id": "triage_email",
+      "type": "skill",
+      "description": "Classifies email threads and applies configured markers.",
+      "skillRef": {
+        "skillId": "email.triage",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "description": "Completes the workflow."
+    }
+  ],
+  "edges": [
+    { "from": "scheduled_run", "to": "triage_email" },
+    { "from": "triage_email", "to": "end" },
+    {
+      "from": "triage_email",
+      "to": "end",
+      "onError": {
+        "match": {
+          "category": "ai_validation"
+        },
+        "standardPolicy": "fallback_to_manual_review"
+      }
+    }
+  ],
+  "configurationContract": {
+    "intentExamples": [
+      "Triage my inbox every 15 minutes.",
+      "Sort unread email into my business categories."
+    ]
+  },
+  "approvalPolicy": {
+    "alwaysSummarizeEffects": true,
+    "highlightWhen": [
+      "mutates_provider_data",
+      "schedules_recurring_execution",
+      "shares_additional_data_with_ai"
+    ]
+  }
+}
+
